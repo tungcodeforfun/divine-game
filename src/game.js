@@ -198,6 +198,37 @@ window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 // clear stuck keys when window loses focus
 window.addEventListener('blur', () => keys.clear());
 
+// ---- Touch controls (mobile) ----
+// Wire the on-screen D-pad + action button to the same `keys` set the keyboard
+// uses, so movement and interaction work identically on touch devices.
+function wireTouchButton(id, key) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const press = (e) => {
+    e.preventDefault();
+    if (!keys.has(key)) justPressed.add(key);
+    keys.add(key);
+  };
+  const release = (e) => {
+    e.preventDefault();
+    keys.delete(key);
+  };
+  el.addEventListener('touchstart', press, { passive: false });
+  el.addEventListener('touchend', release);
+  el.addEventListener('touchcancel', release);
+  // Also respond to mouse for trackpad/laptop testing of the touch UI
+  el.addEventListener('mousedown', press);
+  el.addEventListener('mouseup', release);
+  el.addEventListener('mouseleave', release);
+  // Stop iOS from double-tap-zooming on the buttons
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+wireTouchButton('btn-up',     'w');
+wireTouchButton('btn-down',   's');
+wireTouchButton('btn-left',   'a');
+wireTouchButton('btn-right',  'd');
+wireTouchButton('btn-action', 'e');
+
 // ---- Painting state ----
 // Curated frames on the back wall (y=0, rows 0-1). Width comes from data.
 const paintings = PAINTINGS.map((p, i) => ({

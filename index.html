@@ -11,6 +11,16 @@
     <canvas id="game" width="640" height="480"></canvas>
     <div id="controls">WASD to move &nbsp;·&nbsp; E to interact</div>
   </div>
+
+  <div id="touch" aria-hidden="true">
+    <div id="dpad">
+      <button id="btn-up"    class="tbtn dpad-btn up">▲</button>
+      <button id="btn-left"  class="tbtn dpad-btn left">◀</button>
+      <button id="btn-right" class="tbtn dpad-btn right">▶</button>
+      <button id="btn-down"  class="tbtn dpad-btn down">▼</button>
+    </div>
+    <button id="btn-action" class="tbtn action-btn">E</button>
+  </div>
   <script type="module" src="src/game.js"></script>
 </body>
 </html>

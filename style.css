@@ -48,3 +48,64 @@ html, body {
   color: var(--plum);
   opacity: 0.8;
 }
+
+/* ── Touch controls (mobile only) ──────────────────────────── */
+#touch {
+  display: none;
+  position: fixed;
+  inset: auto 0 0 0;
+  padding: 16px 20px calc(env(safe-area-inset-bottom, 16px) + 16px);
+  pointer-events: none;
+  z-index: 10;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.tbtn {
+  pointer-events: auto;
+  border: 3px solid var(--pink-deep);
+  background: rgba(253, 244, 227, 0.88);
+  color: var(--plum);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 22px;
+  border-radius: 16px;
+  box-shadow: 0 3px 10px rgba(138, 90, 122, 0.25);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.tbtn:active {
+  background: var(--pink);
+  transform: translateY(1px);
+}
+
+#dpad {
+  position: relative;
+  width: 168px;
+  height: 168px;
+}
+.dpad-btn {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+}
+.dpad-btn.up    { top: 0;            left: 56px; }
+.dpad-btn.left  { top: 56px;         left: 0; }
+.dpad-btn.right { top: 56px;         left: 112px; }
+.dpad-btn.down  { top: 112px;        left: 56px; }
+
+.action-btn {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  font-size: 28px;
+}
+
+/* Show on touch devices or narrow viewports */
+@media (hover: none) and (pointer: coarse), (max-width: 768px) {
+  #touch { display: flex; }
+  #controls { display: none; }
+  #frame { padding: 8px; gap: 8px; }
+  #game { max-height: calc(100vh - 220px); }
+}
