@@ -1,42 +1,46 @@
-// Edit this file to change the photos and captions.
+// Curated photo wall — 4 memories, varied frame styles.
 //
-// Each painting is 2 tiles wide, 2 tiles tall, mounted on the back wall.
-// `x` is the left tile column on the wall (valid range: 1..17).
-// `src` — replace the placeholder .svg with any .jpg/.png you want
-//         (drop your file into /assets/paintings/ and update the path).
-// `caption` — the line of text shown under the photo when she presses E.
-//
-// Keep 6 entries or add more — the game adapts to however many are here.
+// Fields:
+//   x         — left tile column on the back wall (1..17)
+//   w         — frame width in tiles
+//   frame     — frame variant: 'gold_lg' | 'wood_wide' | 'wood_tall' | 'wood_sm' | 'wood_mini'
+//   src       — path to the photo file
+//   caption   — shown under the photo on interaction
+//   scale     — (optional) 0.7..1.0 visual shrink inside the tile footprint
 
 export const PAINTINGS = [
+  // Main statement — large ornate gold frame, above the bed zone
   {
-    x: 2,
-    src: 'assets/paintings/1.svg',
-    caption: 'our first date — i already knew.',
+    x: 2, w: 4,
+    frame: 'gold_lg',
+    src:       'assets/paintings/photos/photo_01.png',  // pixel-art preview in the frame
+    dialogSrc: 'assets/paintings/photos/moma.jpg',      // real photo shown on interaction
+    caption: 'moma trip, first soft launch',
   },
+  // Landscape — wide wooden frame above the couch area
   {
-    x: 5,
-    src: 'assets/paintings/2.svg',
-    caption: 'that one rainy afternoon in the city.',
+    x: 7, w: 3,
+    frame: 'wood_wide',
+    src:       'assets/paintings/photos/photo_02.png',  // pixel preview
+    dialogSrc: 'assets/paintings/photos/snowday.jpg',   // real photo
+    caption: 'first snowday together',
   },
+  // Square / portrait — standalone between living area and vanity
   {
-    x: 8,
-    src: 'assets/paintings/3.svg',
-    caption: 'you, laughing at something dumb i said.',
+    x: 11, w: 2,
+    frame: 'wood_tall',
+    src:       'assets/paintings/photos/photo_03.png',  // pixel preview
+    dialogSrc: 'assets/paintings/photos/seattle.jpg',   // real photo
+    caption: 'seattle blind boxes',
+    scale: 0.95,
   },
+  // Small intimate frame near the vanity
   {
-    x: 11,
-    src: 'assets/paintings/4.svg',
-    caption: 'central park, first leaves-changing together.',
-  },
-  {
-    x: 14,
-    src: 'assets/paintings/5.svg',
-    caption: 'home. wherever that ended up being.',
-  },
-  {
-    x: 17,
-    src: 'assets/paintings/6.svg',
-    caption: 'and all the ones we haven’t taken yet ♥',
+    x: 16, w: 1,
+    frame: 'wood_sm',
+    src:       'assets/paintings/photos/photo_05.png',      // pixel preview
+    dialogSrc: 'assets/paintings/photos/cherry_blossom.jpg', // real photo
+    caption: 'cherry blossom at central park',
+    scale: 0.9,
   },
 ];

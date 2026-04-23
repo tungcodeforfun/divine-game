@@ -45,30 +45,137 @@ function buildMap() {
     m[y][0] = 1;
     m[y][COLS - 1] = 1;
   }
-  // Rug in center
-  for (let y = 7; y <= 10; y++) {
-    for (let x = 7; x <= 12; x++) m[y][x] = 2;
+  // ── ZONE 1: BEDROOM (bed at cols 2-4, nightstand at col 5) ──
+  for (let y = 3; y <= 6; y++) {
+    for (let x = 2; x <= 4; x++) m[y][x] = 3;
   }
-  // Bed (lower-left)
+  m[3][5] = 7; // nightstand at bed head
+
+  // ── ZONE 2: VANITY (upper-right, grounded with a single plant) ──
+  for (let y = 2; y <= 4; y++) {
+    for (let x = 14; x <= 15; x++) m[y][x] = 6;
+  }
+  // One plant anchoring the vanity corner (floor, single piece)
+  m[2][17] = 4;
+  m[3][17] = 4;
+
+  // ── ZONE 3: LIVING AREA (couch/rug/TV each shifted UP 1 row) ──
+  // Rug 4×3
+  for (let y = 7; y <= 9; y++) {
+    for (let x = 7; x <= 10; x++) m[y][x] = 2;
+  }
+  // Couch 3w × 2h facing SOUTH
+  for (let y = 6; y <= 7; y++) {
+    for (let x = 7; x <= 9; x++) m[y][x] = 11;
+  }
+  // TV 2w × 2h
+  for (let y = 10; y <= 11; y++) {
+    for (let x = 7; x <= 8; x++) m[y][x] = 10;
+  }
+  // ── RIGHT-MIDDLE ACCENT: small potted plant to anchor the east side ──
+  m[8][15] = 4;
+
+  // ── ZONE 4: STORAGE (bookshelf + one plant, no floor clutter) ──
   for (let y = 10; y <= 12; y++) {
-    for (let x = 1; x <= 3; x++) m[y][x] = 3;
+    for (let x = 1; x <= 2; x++) m[y][x] = 5;
   }
-  // Plant (lower-right corner area)
-  m[11][17] = 4;
-  m[11][18] = 4;
+  // One sunflower next to bookshelf
+  m[11][3] = 4;
+  m[12][3] = 4;
+
+  // ── ZONE 5: DOOR (centered on bottom wall) ─────────────────
+  m[13][9] = 9; m[13][10] = 9;
   return m;
 }
 
-const SOLID = new Set([1, 3, 4]);
+// 0 floor, 1 wall, 2 rug (walkable), 3 bed, 4 plant, 5 bookshelf,
+// 6 vanity, 7 nightstand, 8 stool, 9 door, 10 tv, 11 couch
+const SOLID = new Set([1, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 const isSolid = (tx, ty) => {
   if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) return true;
   return SOLID.has(map[ty][tx]);
 };
 
+// ---- Assets ----
+const assets = {
+  playerSheet: loadImageEarly('assets/sprites/player_sheet.png'),
+  frame:       loadImageEarly('assets/ui/frame.png'),
+  title:       loadImageEarly('assets/ui/title.png'),
+  cottage:     loadImageEarly('assets/ui/cottage.png'),
+  floor:       loadImageEarly('assets/tiles/floor_wood.png'),
+  wall:        loadImageEarly('assets/tiles/wall_pink.png'),
+  bedCanopy:   loadImageEarly('assets/furniture/bed_canopy.png'),
+  rug:         loadImageEarly('assets/furniture/rug_oval.png'),
+  plant:       loadImageEarly('assets/furniture/plant.png'),
+  bookshelf:   loadImageEarly('assets/furniture/bookshelf.png'),
+  vanity:      loadImageEarly('assets/furniture/vanity.png'),
+  nightstand:  loadImageEarly('assets/furniture/nightstand.png'),
+  table:       loadImageEarly('assets/furniture/table_round.png'),
+  window:      loadImageEarly('assets/furniture/window.png'),
+  archway:     loadImageEarly('assets/furniture/archway.png'),
+  bedSingle:   loadImageEarly('assets/furniture/bed_single.png'),
+  couch:       loadImageEarly('assets/furniture/couch_front.png'),
+  couchLeft:   loadImageEarly('assets/furniture/couch_left.png'),
+  couchRight:  loadImageEarly('assets/furniture/couch_right.png'),
+  couchBack:   loadImageEarly('assets/furniture/couch_back.png'),
+  tv:          loadImageEarly('assets/furniture/tv_back.png'),
+  tvFront:     loadImageEarly('assets/furniture/tv_front.png'),
+  tvLeft:      loadImageEarly('assets/furniture/tv_left.png'),
+  tvRight:     loadImageEarly('assets/furniture/tv_right.png'),
+
+  // Frame variants (per-painting)
+  frame_gold_lg:   loadImageEarly('assets/paintings/frames/frame_gold_lg.png'),
+  frame_wood_wide: loadImageEarly('assets/paintings/frames/frame_wood_wide.png'),
+  frame_wood_tall: loadImageEarly('assets/paintings/frames/frame_wood_tall.png'),
+  frame_wood_sm:   loadImageEarly('assets/paintings/frames/frame_wood_sm.png'),
+  frame_wood_mini: loadImageEarly('assets/paintings/frames/frame_wood_mini.png'),
+
+  // Wall decor
+  fairyLights: loadImageEarly('assets/tiles/wall_fairy_lights.png'),
+
+  // Plant variants
+  plantHangingLeaf:   loadImageEarly('assets/plants/plant_hanging_1.png'),
+  plantHangingFlower: loadImageEarly('assets/plants/plant_hanging_2.png'),
+  plantMint:          loadImageEarly('assets/plants/plant_mint.png'),
+  vasePink:           loadImageEarly('assets/plants/vase_pink.png'),
+  sunflower:          loadImageEarly('assets/plants/sunflower.png'),
+  lamp:               loadImageEarly('assets/plants/lamp.png'),
+
+  // Clutter props
+  teddy:         loadImageEarly('assets/clutter/teddy.png'),
+  pillowHearts:  loadImageEarly('assets/clutter/pillow_hearts.png'),
+  blanket:       loadImageEarly('assets/clutter/blanket.png'),
+  perfume:       loadImageEarly('assets/clutter/perfume.png'),
+  bookOpen:      loadImageEarly('assets/clutter/book_open.png'),
+  cupOnBooks:    loadImageEarly('assets/clutter/cup_on_books.png'),
+  booksStacked:  loadImageEarly('assets/clutter/books_stacked.png'),
+  candleYellow:  loadImageEarly('assets/clutter/candle_yellow.png'),
+  photoTable:    loadImageEarly('assets/clutter/photo_table.png'),
+  plantSmall:    loadImageEarly('assets/clutter/plant_small.png'),
+};
+
+const FRAME_BY_KEY = {
+  gold_lg:   'frame_gold_lg',
+  wood_wide: 'frame_wood_wide',
+  wood_tall: 'frame_wood_tall',
+  wood_sm:   'frame_wood_sm',
+  wood_mini: 'frame_wood_mini',
+};
+function loadImageEarly(src) {
+  const img = new Image();
+  img.src = src;
+  return img;
+}
+
+// Sprite sheet: 3 cols x 3 rows.
+// Row 0 = facing down (front), Row 1 = facing up (back), Row 2 = facing left (flipped for right).
+// Cols: 0 = idle, 1/2 = walk frames.
+const SPRITE_ROW = { down: 0, up: 1, left: 2, right: 2 };
+
 // ---- Player ----
 const player = {
-  x: Math.floor(COLS / 2) * TILE,
-  y: Math.floor(ROWS / 2) * TILE + 16,
+  x: 9 * TILE + 16,
+  y: 12 * TILE + 20, // spawn on the floor just in front of the (now solid) door
   w: 20,
   h: 16, // feet hitbox
   spriteH: 28,
@@ -92,16 +199,20 @@ window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur', () => keys.clear());
 
 // ---- Painting state ----
-// paintings are 2x2 on the back wall (rows 0-1), so y is always 0.
+// Curated frames on the back wall (y=0, rows 0-1). Width comes from data.
 const paintings = PAINTINGS.map((p, i) => ({
   id: i,
   x: p.x,
   y: 0,
-  w: 2,
+  w: p.w ?? 2,
   h: 2,
+  scale: p.scale ?? 1,
+  frame: p.frame ?? 'wood_sm',
   src: p.src,
   caption: p.caption,
   image: loadImage(p.src),
+  // Optional: a separate full-res photo shown in the dialog when interacting.
+  dialogImage: p.dialogSrc ? loadImage(p.dialogSrc) : null,
 }));
 
 function loadImage(src) {
@@ -111,6 +222,7 @@ function loadImage(src) {
 }
 
 let openPainting = null; // painting object or null
+let gameState = 'splash'; // 'splash' | 'playing'
 
 // ---- Game loop ----
 let last = performance.now();
@@ -126,6 +238,12 @@ function loop(now) {
 }
 
 function update(dt) {
+  // Splash screen: any key starts the game
+  if (gameState === 'splash') {
+    if (justPressed.size > 0) gameState = 'playing';
+    return;
+  }
+
   // Dialog open: E/Space closes
   if (openPainting) {
     if (justPressed.has('e') || justPressed.has(' ') || justPressed.has('escape')) {
@@ -206,181 +324,413 @@ function render() {
   ctx.clearRect(0, 0, W, H);
   drawFloor();
   drawWalls();
+  drawWallDecor();
   drawPaintings();
   drawDecor();
+  drawClutter();
   drawPlayer();
-  const target = openPainting ? null : findInteractionTarget();
+  const target = (gameState !== 'playing' || openPainting) ? null : findInteractionTarget();
   if (target) drawHint(target);
   if (openPainting) drawDialog(openPainting);
+  if (gameState === 'splash') drawSplash();
+}
+
+function drawWallDecor() {
+  // Fairy lights strung in the gap between F3 (ends col 12) and F4 (col 16)
+  const fl = assets.fairyLights;
+  if (fl && fl.complete && fl.naturalWidth > 0) {
+    ctx.drawImage(fl, 13 * TILE - 4, 0, 3 * TILE + 8, 2 * TILE);
+  }
+  // Hanging plant in the single-tile gap between F2 (ends col 9) and F3 (col 11)
+  const hp = assets.plantHangingFlower;
+  if (hp && hp.complete && hp.naturalWidth > 0) {
+    ctx.drawImage(hp, 10 * TILE - 4, -4, TILE + 8, 2 * TILE + 4);
+  }
+}
+
+function drawClutter() {
+  // Minimal, anchored clutter. The vanity sprite already includes its own
+  // tabletop items (little bottles, stool) so we don't stack more on top.
+
+  // ── ON COUCH ─── single heart throw pillow (couch moved up 1 row) ──
+  drawSprite(assets.pillowHearts, 7 * TILE + 4, 6 * TILE + 4, TILE * 1.1, TILE * 0.6);
+
+  // ── ON BOOKSHELF TOP ─── lamp ────────────────────────────────────
+  drawSprite(assets.lamp, 1 * TILE, 9 * TILE - 4, TILE * 1.1, TILE * 1.5);
+}
+
+function drawSplash() {
+  // soft cream backdrop
+  ctx.fillStyle = 'rgba(253, 244, 227, 0.96)';
+  ctx.fillRect(0, 0, W, H);
+
+  // title banner (scaled to fit, max 80% width)
+  const t = assets.title;
+  if (t && t.complete && t.naturalWidth > 0) {
+    const maxW = W * 0.8;
+    const scale = Math.min(maxW / t.naturalWidth, 1.5);
+    const dw = t.naturalWidth * scale;
+    const dh = t.naturalHeight * scale;
+    const dx = (W - dw) / 2;
+    const dy = H * 0.28;
+    ctx.drawImage(t, dx, dy, dw, dh);
+  }
+
+  // subtitle / prompt
+  ctx.fillStyle = COLORS.hint;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'italic 18px Georgia, serif';
+  ctx.fillText('made for you, with love', W / 2, H * 0.66);
+
+  const pulse = 0.6 + 0.4 * Math.abs(Math.sin(performance.now() * 0.003));
+  ctx.globalAlpha = pulse;
+  ctx.font = '600 14px Georgia, serif';
+  ctx.fillText('press any key to begin', W / 2, H * 0.78);
+  ctx.globalAlpha = 1;
 }
 
 function drawFloor() {
+  const f = assets.floor;
+  const fReady = f && f.complete && f.naturalWidth > 0;
   for (let y = 2; y < ROWS - 1; y++) {
     for (let x = 1; x < COLS - 1; x++) {
-      const t = map[y][x];
       const px = x * TILE, py = y * TILE;
-      if (t === 0 || t === 3 || t === 4) {
+      if (fReady) {
+        ctx.drawImage(f, px, py, TILE, TILE);
+      } else {
         ctx.fillStyle = (x + y) % 2 === 0 ? COLORS.floorA : COLORS.floorB;
         ctx.fillRect(px, py, TILE, TILE);
-      } else if (t === 2) {
-        // rug — warm pink with small diamond pattern
-        ctx.fillStyle = COLORS.rug;
-        ctx.fillRect(px, py, TILE, TILE);
-        ctx.fillStyle = COLORS.rugTrim;
-        ctx.fillRect(px + 14, py + 14, 4, 4);
       }
     }
   }
-  // rug border (softer outline)
-  ctx.strokeStyle = COLORS.rugTrim;
-  ctx.lineWidth = 2;
-  roundedRect(7 * TILE + 1, 7 * TILE + 1, 6 * TILE - 2, 4 * TILE - 2, 10);
-  ctx.stroke();
+
+  // Single smaller living-area rug (4×3) — shifted up 1 row
+  const r = assets.rug;
+  if (r && r.complete && r.naturalWidth > 0) {
+    ctx.drawImage(r, 7 * TILE, 7 * TILE, 4 * TILE, 3 * TILE);
+  } else {
+    ctx.fillStyle = COLORS.rug;
+    ctx.fillRect(7 * TILE, 7 * TILE, 4 * TILE, 3 * TILE);
+  }
 }
 
 function drawWalls() {
-  // back wall (rows 0-1): pink with trim line between wall and floor
-  for (let x = 0; x < COLS; x++) {
-    ctx.fillStyle = COLORS.wall;
-    ctx.fillRect(x * TILE, 0, TILE, TILE * 2);
-    // subtle horizontal stripe
-    ctx.fillStyle = COLORS.wallShade;
-    ctx.fillRect(x * TILE, TILE - 2, TILE, 1);
-  }
-  // wall trim line (baseboard)
-  ctx.fillStyle = COLORS.wallTrim;
-  ctx.fillRect(0, TILE * 2 - 4, W, 4);
+  const w = assets.wall;
+  const wReady = w && w.complete && w.naturalWidth > 0;
 
-  // left, right, bottom walls
-  for (let y = 2; y < ROWS; y++) {
-    ctx.fillStyle = COLORS.wall;
-    ctx.fillRect(0, y * TILE, TILE, TILE);
-    ctx.fillRect((COLS - 1) * TILE, y * TILE, TILE, TILE);
+  // Helper: draw wall panel with rotation so its baseboard always faces the floor.
+  function drawPanelRotated(cx, cy, dw, dh, rot) {
+    if (!wReady) {
+      ctx.fillStyle = COLORS.wall;
+      ctx.fillRect(cx - dw / 2, cy - dh / 2, dw, dh);
+      return;
+    }
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.drawImage(w, -dw / 2, -dh / 2, dw, dh);
+    ctx.restore();
   }
-  for (let x = 0; x < COLS; x++) {
+
+  // ── BACK WALL (rows 0-1) ─── baseboard naturally at bottom ───────
+  if (wReady) {
+    const panelW = 80, panelH = TILE * 2;
+    for (let x = 0; x < W; x += panelW) {
+      ctx.drawImage(w, x, 0, panelW, panelH);
+    }
+  } else {
     ctx.fillStyle = COLORS.wall;
-    ctx.fillRect(x * TILE, (ROWS - 1) * TILE, TILE, TILE);
+    ctx.fillRect(0, 0, W, TILE * 2);
   }
+
+  // ── LEFT WALL (col 0) ─── rotate -90° so trim ends up on right (inside) edge ─
+  const sideH = (ROWS - 2) * TILE; // from row 2 to row ROWS (bottom)
+  for (let y = TILE * 2; y < ROWS * TILE; y += 80) {
+    drawPanelRotated(TILE / 2, y + 40, 80, TILE, -Math.PI / 2);
+  }
+  // ── RIGHT WALL (col 19) ─── rotate +90° ───
+  for (let y = TILE * 2; y < ROWS * TILE; y += 80) {
+    drawPanelRotated((COLS - 1) * TILE + TILE / 2, y + 40, 80, TILE, Math.PI / 2);
+  }
+  // ── BOTTOM WALL (row 14) ─── rotate 180° so trim appears at top edge ───
+  for (let x = 0; x < W; x += 80) {
+    drawPanelRotated(x + 40, (ROWS - 1) * TILE + TILE / 2, 80, TILE, Math.PI);
+  }
+
+  // ── CORNER ACCENTS ─── darker pink quads to "close" the corners ───
+  ctx.fillStyle = COLORS.wallShade;
+  // back-left, back-right (inside of the back wall meeting side)
+  ctx.fillRect(TILE - 2, TILE * 2 - 4, 4, 4);
+  ctx.fillRect((COLS - 1) * TILE - 2, TILE * 2 - 4, 4, 4);
+  // front-left, front-right (inside of bottom wall meeting side)
+  ctx.fillRect(TILE - 2, (ROWS - 1) * TILE, 4, 4);
+  ctx.fillRect((COLS - 1) * TILE - 2, (ROWS - 1) * TILE, 4, 4);
+
+  // ── DROP SHADOW from walls onto floor ─── visual wall thickness ─
+  ctx.fillStyle = 'rgba(138, 90, 122, 0.18)';
+  // from left wall
+  ctx.fillRect(TILE, TILE * 2, 4, (ROWS - 3) * TILE);
+  // from right wall
+  ctx.fillRect((COLS - 1) * TILE - 4, TILE * 2, 4, (ROWS - 3) * TILE);
+  // from back wall cast downward onto floor
+  ctx.fillStyle = 'rgba(138, 90, 122, 0.12)';
+  ctx.fillRect(TILE, TILE * 2, (COLS - 2) * TILE, 3);
 }
+
+// Per-frame inner-opening insets (fractions of frame w, h).
+// Measured to match each frame sprite's actual mat opening so the photo
+// sits INSIDE the frame with visible border on all sides.
+const FRAME_INSETS = {
+  gold_lg:   { x: 0.22, y: 0.26 },
+  wood_wide: { x: 0.16, y: 0.26 },
+  wood_tall: { x: 0.20, y: 0.14 },
+  wood_sm:   { x: 0.22, y: 0.22 },
+  wood_mini: { x: 0.26, y: 0.26 },
+};
 
 function drawPaintings() {
   for (const p of paintings) {
-    const px = p.x * TILE;
-    const py = p.y * TILE;
-    const pw = p.w * TILE;
-    const ph = p.h * TILE;
-    // frame
-    ctx.fillStyle = '#8a5a7a';
-    ctx.fillRect(px + 2, py + 4, pw - 4, ph - 4);
-    ctx.fillStyle = '#fdf4e3';
-    ctx.fillRect(px + 5, py + 7, pw - 10, ph - 10);
-    // painting image (clipped to inner area)
-    if (p.image && p.image.complete && p.image.naturalWidth > 0) {
-      ctx.drawImage(p.image, px + 6, py + 8, pw - 12, ph - 12);
-    }
-    // shadow under frame
+    // Footprint in world coords
+    const baseX = p.x * TILE;
+    const baseY = p.y * TILE;
+    const baseW = p.w * TILE;
+    const baseH = p.h * TILE;
+
+    // Per-frame scale for visual variety
+    const drawW = baseW * p.scale;
+    const drawH = baseH * p.scale;
+    const px = baseX + (baseW - drawW) / 2;
+    const py = baseY + (baseH - drawH) / 2;
+    const pw = drawW;
+    const ph = drawH;
+
+    // Drop shadow under the frame
     ctx.fillStyle = COLORS.shadow;
     ctx.fillRect(px + 4, py + ph - 2, pw - 8, 2);
+
+    // Resolve the frame asset
+    const frameKey = FRAME_BY_KEY[p.frame] ?? 'frame_wood_sm';
+    const frameImg = assets[frameKey];
+    const frameReady = frameImg && frameImg.complete && frameImg.naturalWidth > 0;
+
+    // 1) Draw the frame (includes its own mat/border visual)
+    if (frameReady) {
+      ctx.drawImage(frameImg, px, py, pw, ph);
+    } else {
+      ctx.strokeStyle = '#8a5a7a';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(px + 1.5, py + 1.5, pw - 3, ph - 3);
+    }
+
+    // 2) Compute the inner opening rect for this frame style
+    const ins = FRAME_INSETS[p.frame] ?? { x: 0.18, y: 0.18 };
+    const insetX = Math.round(pw * ins.x);
+    const insetY = Math.round(ph * ins.y);
+    const ix = px + insetX;
+    const iy = py + insetY;
+    const iw = pw - insetX * 2;
+    const ih = ph - insetY * 2;
+
+    // 3) Clip to the opening, then render the photo in COVER mode (fills the
+    //    opening, auto-crops outer 8% to strip the photo's own built-in border).
+    if (p.image && p.image.complete && p.image.naturalWidth > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(ix, iy, iw, ih);
+      ctx.clip();
+      drawImageCoverCropped(p.image, ix, iy, iw, ih, 0.08);
+      ctx.restore();
+    }
   }
 }
 
-function drawDecor() {
-  // Bed
-  const bx = 1 * TILE, by = 10 * TILE, bw = 3 * TILE, bh = 3 * TILE;
-  ctx.fillStyle = COLORS.bed;
-  roundedRect(bx + 2, by + 2, bw - 4, bh - 4, 8);
-  ctx.fill();
-  ctx.fillStyle = COLORS.bedSheet;
-  roundedRect(bx + 6, by + 6, bw - 12, bh - 24, 6);
-  ctx.fill();
-  // pillow
-  ctx.fillStyle = '#ffffff';
-  roundedRect(bx + 8, by + 8, bw - 16, 14, 4);
-  ctx.fill();
-
-  // Plant
-  const plx = 17 * TILE, ply = 11 * TILE;
-  ctx.fillStyle = COLORS.plantPot;
-  ctx.fillRect(plx + 6, ply + 18, 20, 14);
-  ctx.fillRect(plx + 38, ply + 18, 20, 14);
-  // leaves (two pots, one tile each)
-  drawLeaves(plx + 16, ply + 16);
-  drawLeaves(plx + 48, ply + 16);
+function drawImageContain(img, dx, dy, dw, dh) {
+  const ir = img.naturalWidth / img.naturalHeight;
+  const tr = dw / dh;
+  let w = dw, h = dh, ox = 0, oy = 0;
+  if (ir > tr) {
+    h = dw / ir;
+    oy = (dh - h) / 2;
+  } else {
+    w = dh * ir;
+    ox = (dw - w) / 2;
+  }
+  ctx.drawImage(img, dx + ox, dy + oy, w, h);
 }
 
-function drawLeaves(cx, cy) {
-  ctx.fillStyle = COLORS.plantLeafDark;
-  circle(cx - 4, cy - 4, 7);
-  circle(cx + 6, cy - 2, 7);
-  ctx.fillStyle = COLORS.plantLeaf;
-  circle(cx, cy - 9, 7);
-  circle(cx - 8, cy + 2, 6);
-  circle(cx + 9, cy + 2, 6);
+// Cover-mode draw: photo fills the destination rect (crops as needed) and
+// additionally strips `margin` fraction from the outer edges of the source
+// image to remove any built-in polaroid/white border the photo has.
+function drawImageCoverCropped(img, dx, dy, dw, dh, margin) {
+  const iw = img.naturalWidth;
+  const ih = img.naturalHeight;
+  const ir = iw / ih;
+  const tr = dw / dh;
+  let sw, sh;
+  if (ir > tr) {
+    sh = ih;
+    sw = ih * tr;
+  } else {
+    sw = iw;
+    sh = iw / tr;
+  }
+  let sx = (iw - sw) / 2;
+  let sy = (ih - sh) / 2;
+  sx += sw * margin;
+  sy += sh * margin;
+  sw *= 1 - margin * 2;
+  sh *= 1 - margin * 2;
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+}
+
+function drawDecor() {
+  // Door (cosmetic, centered on bottom wall — shifted down so it sits on row 13/14)
+  drawSprite(assets.archway, 9 * TILE, 13 * TILE - 8, 2 * TILE, 2 * TILE);
+
+  // ── BEDROOM ─── bed at cols 2-4, nightstand at col 5 ─────
+  drawSprite(assets.bedCanopy, 2 * TILE, 3 * TILE - 4, 3 * TILE, 4 * TILE + 4);
+  drawSprite(assets.nightstand, 5 * TILE, 3 * TILE - 4, TILE, TILE + 8);
+
+  // ── VANITY CORNER ─────────────────────────────────────────
+  drawSprite(assets.vanity, 14 * TILE, 2 * TILE - 4, 2 * TILE, 3 * TILE + 4);
+  // ONE plant near vanity (floor, single piece)
+  drawSprite(assets.plantMint, 17 * TILE, 2 * TILE - 4, TILE, 2 * TILE + 4);
+
+  // ── LIVING AREA (shifted up 1 row) ────────────────────────
+  drawCouch(7 * TILE, 6 * TILE, 3 * TILE, 2 * TILE);
+  drawTV(7 * TILE, 10 * TILE, 2 * TILE, 2 * TILE);
+
+  // ── RIGHT-MIDDLE ACCENT ─── small potted plant ────────────
+  drawSprite(assets.plantSmall ?? assets.plantMint, 15 * TILE, 8 * TILE - 4, TILE, TILE + 8);
+
+  // ── STORAGE ───────────────────────────────────────────────
+  drawSprite(assets.bookshelf, 1 * TILE, 10 * TILE - 4, 2 * TILE, 3 * TILE + 4);
+  // ONE plant next to bookshelf
+  drawSprite(assets.sunflower, 3 * TILE, 11 * TILE - 4, TILE, 2 * TILE + 4);
+}
+
+function drawSprite(img, dx, dy, dw, dh) {
+  if (img && img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, dx, dy, dw, dh);
+  } else {
+    ctx.fillStyle = 'rgba(200,150,170,0.3)';
+    ctx.fillRect(dx, dy, dw, dh);
+  }
+}
+
+function drawCouch(x, y, w, h) {
+  // South-facing couch (front view, back at top)
+  const img = assets.couch;
+  if (img && img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, x, y, w, h);
+    return;
+  }
+  // Procedural pastel couch (placeholder)
+  const r = 6;
+  // shadow
+  ctx.fillStyle = COLORS.shadow;
+  roundedRect(x + 4, y + h - 4, w - 8, 6, 3); ctx.fill();
+  // back cushion
+  ctx.fillStyle = '#ffb9cd';
+  roundedRect(x + 2, y + 2, w - 4, h * 0.55, r); ctx.fill();
+  // back cushion highlight
+  ctx.fillStyle = '#ffd0dd';
+  roundedRect(x + 6, y + 5, w - 12, 4, 2); ctx.fill();
+  // armrests
+  ctx.fillStyle = '#f49eb4';
+  roundedRect(x, y + h * 0.35, 10, h * 0.55, 4); ctx.fill();
+  roundedRect(x + w - 10, y + h * 0.35, 10, h * 0.55, 4); ctx.fill();
+  // seat cushions (3 segments)
+  const seatY = y + h * 0.55;
+  const seatH = h * 0.38;
+  const segW = (w - 20) / 3;
+  ctx.fillStyle = '#ffc9d4';
+  for (let i = 0; i < 3; i++) {
+    roundedRect(x + 10 + i * segW + 1, seatY, segW - 2, seatH, 4);
+    ctx.fill();
+  }
+  // wooden feet
+  ctx.fillStyle = '#8a5a3a';
+  ctx.fillRect(x + 2, y + h - 4, 6, 4);
+  ctx.fillRect(x + w - 8, y + h - 4, 6, 4);
+}
+
+function drawTV(x, y, w, h) {
+  // North-facing TV (screen points up toward couch above it)
+  const img = assets.tv; // tv_back.png — back view, screen faces away = north
+  if (img && img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, x, y, w, h);
+    return;
+  }
+  // Procedural retro TV on wooden stand (placeholder)
+  const standH = h * 0.35;
+  const standY = y + h - standH;
+  // shadow
+  ctx.fillStyle = COLORS.shadow;
+  roundedRect(x + 4, y + h - 4, w - 8, 6, 3); ctx.fill();
+  // wooden stand
+  ctx.fillStyle = '#a8744a';
+  roundedRect(x + 2, standY, w - 4, standH, 3); ctx.fill();
+  ctx.fillStyle = '#8a5a3a';
+  ctx.fillRect(x + 2, standY + standH - 3, w - 4, 3);
+  // TV body
+  const tvY = y + 4;
+  const tvH = h - standH - 6;
+  ctx.fillStyle = '#3a2a44';
+  roundedRect(x + 6, tvY, w - 12, tvH, 4); ctx.fill();
+  // screen
+  ctx.fillStyle = '#7bb8d4';
+  roundedRect(x + 10, tvY + 4, w - 20, tvH - 8, 2); ctx.fill();
+  // screen highlight (cozy glow)
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  roundedRect(x + 12, tvY + 6, (w - 24) * 0.4, (tvH - 10) * 0.35, 1); ctx.fill();
+  // tiny antenna bump
+  ctx.fillStyle = '#8a5a7a';
+  ctx.fillRect(x + w / 2 - 1, tvY - 3, 2, 3);
 }
 
 function drawPlayer() {
-  const bob = player.moving ? Math.sin(player.step * 6) * 1.2 : 0;
+  const sheet = assets.playerSheet;
   const cx = Math.round(player.x);
+
+  // 4-beat walk cycle with a vertical bob
+  let col = 0;
+  let bob = 0;
+  if (player.moving) {
+    const phase = Math.floor(player.step * 2.5) % 4;  // 0..3, slow enough to read
+    col = [1, 0, 2, 0][phase];                         // left-step, idle, right-step, idle
+    bob = (phase === 1 || phase === 3) ? 0 : -1;       // tiny lift on step frames
+  }
   const feetY = Math.round(player.y + bob);
 
   // shadow
   ctx.fillStyle = COLORS.shadow;
   ctx.beginPath();
-  ctx.ellipse(cx, feetY - 1, 10, 3, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, Math.round(player.y) - 1, 12, 3.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const top = feetY - player.spriteH;
-  // body (dress)
-  ctx.fillStyle = '#ffb9cd';
-  roundedRect(cx - 10, top + 14, 20, 14, 3);
-  ctx.fill();
-  // dress accent
-  ctx.fillStyle = '#ff8fb0';
-  ctx.fillRect(cx - 10, top + 24, 20, 2);
+  if (!sheet || !sheet.complete || !sheet.naturalWidth) return;
 
-  // arms
-  ctx.fillStyle = '#ffd9b0';
-  ctx.fillRect(cx - 12, top + 15, 3, 8);
-  ctx.fillRect(cx + 9, top + 15, 3, 8);
+  const cellW = sheet.naturalWidth / 3;
+  const cellH = sheet.naturalHeight / 3;
+  const row = SPRITE_ROW[player.facing] ?? 0;
+  const sx = col * cellW;
+  const sy = row * cellH;
 
-  // legs
-  ctx.fillStyle = '#ffd9b0';
-  ctx.fillRect(cx - 6, top + 26, 4, 4);
-  ctx.fillRect(cx + 2, top + 26, 4, 4);
+  const drawH = 52;
+  const drawW = drawH * (cellW / cellH);
+  const dx = Math.round(cx - drawW / 2);
+  const dy = Math.round(feetY - drawH + 2);
 
-  // head
-  ctx.fillStyle = '#ffd9b0';
-  circle(cx, top + 8, 8);
-  // hair — long, flowy
-  ctx.fillStyle = '#3a2a28';
-  ctx.beginPath();
-  ctx.arc(cx, top + 6, 9, Math.PI, 0, false);
-  ctx.rect(cx - 9, top + 6, 18, 10);
-  ctx.fill();
-  // hair front piece based on facing
-  ctx.fillStyle = '#3a2a28';
-  if (player.facing === 'up') {
-    // showing back of head — full hair
-    ctx.fillRect(cx - 9, top + 4, 18, 12);
+  if (player.facing === 'right') {
+    ctx.save();
+    ctx.translate(dx + drawW, dy);
+    ctx.scale(-1, 1);
+    ctx.drawImage(sheet, sx, sy, cellW, cellH, 0, 0, drawW, drawH);
+    ctx.restore();
   } else {
-    // little bangs
-    ctx.fillRect(cx - 7, top + 4, 14, 4);
-  }
-
-  // face (hidden when facing up)
-  if (player.facing !== 'up') {
-    ctx.fillStyle = '#3a2a28';
-    if (player.facing === 'left') {
-      ctx.fillRect(cx - 4, top + 9, 1.5, 1.5);
-    } else if (player.facing === 'right') {
-      ctx.fillRect(cx + 2.5, top + 9, 1.5, 1.5);
-    } else {
-      ctx.fillRect(cx - 3, top + 9, 1.5, 1.5);
-      ctx.fillRect(cx + 2, top + 9, 1.5, 1.5);
-    }
-    // little smile
-    ctx.fillStyle = '#c97fa0';
-    ctx.fillRect(cx - 1, top + 12, 2, 1);
+    ctx.drawImage(sheet, sx, sy, cellW, cellH, dx, dy, drawW, drawH);
   }
 }
 
@@ -424,10 +774,14 @@ function drawDialog(p) {
   ctx.fillStyle = '#ffffff';
   roundedRect(ix, iy, iw, ih, 8);
   ctx.fill();
-  if (p.image && p.image.complete && p.image.naturalWidth > 0) {
+  // Prefer the full-res dialog image when available; fall back to the preview
+  const dialogImg = (p.dialogImage && p.dialogImage.complete && p.dialogImage.naturalWidth > 0)
+    ? p.dialogImage
+    : p.image;
+  if (dialogImg && dialogImg.complete && dialogImg.naturalWidth > 0) {
     // letterbox to fit
     const ir = iw / ih;
-    const sr = p.image.naturalWidth / p.image.naturalHeight;
+    const sr = dialogImg.naturalWidth / dialogImg.naturalHeight;
     let dw = iw, dh = ih, dx = ix, dy = iy;
     if (sr > ir) {
       dh = iw / sr;
@@ -436,7 +790,7 @@ function drawDialog(p) {
       dw = ih * sr;
       dx = ix + (iw - dw) / 2;
     }
-    ctx.drawImage(p.image, dx, dy, dw, dh);
+    ctx.drawImage(dialogImg, dx, dy, dw, dh);
   }
   ctx.strokeStyle = COLORS.panelBorder;
   ctx.lineWidth = 2;
